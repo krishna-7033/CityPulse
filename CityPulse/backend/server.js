@@ -7,6 +7,8 @@ const connectDB = require("./config/db");
 const { searchYouTube } = require("./services/youtubeService");
 const searchRoutes = require("./routes/searchRoutes");
 const authRoutes = require("./routes/authRoutes");
+const cityRoutes = require("./routes/cityRoutes");
+const { trackCitySearch } = require("./services/cityAnalytics");
 
 const app = express();
 
@@ -15,6 +17,7 @@ app.use(express.json());
 
 app.use("/api/search", searchRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/cities", cityRoutes);
 
 // Health check
 app.get("/", (req, res) => {
@@ -33,6 +36,7 @@ app.get("/api/news/:city", async (req, res) => {
                 error: "City is required"
             });
         }
+        await trackCitySearch(city);
 
         const videos = await searchYouTube(city);
 

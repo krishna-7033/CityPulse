@@ -5,6 +5,7 @@ const router = express.Router();
 const User = require("../models/User");
 const authMiddleware = require("../middleware/authMiddleware");
 const { searchYouTube } = require("../services/youtubeService");
+const { trackCitySearch } = require("../services/cityAnalytics");
 
 router.get("/", authMiddleware, async (req, res) => {
     try {
@@ -16,11 +17,19 @@ router.get("/", authMiddleware, async (req, res) => {
             });
         }
 
+        await trackCitySearch(topic);
+
         const user = await User.findByIdAndUpdate(
             req.user.id,
             { $set: { lastSearchedTopic: topic } },
             { returnDocument: "after", runValidators: true }
         );
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found",
+            });
+        }
 
         const subscription = user.subscription || {};
 
@@ -32,12 +41,6 @@ router.get("/", authMiddleware, async (req, res) => {
                 new Date(subscription.expiresAt) > new Date()
             );
 
-
-        if (!user) {
-            return res.status(404).json({
-                message: "User not found",
-            });
-        }
 
         console.log("Updated user:", user._id);
         console.log("Saved topic:", user.lastSearchedTopic);

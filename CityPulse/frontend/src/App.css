@@ -38,7 +38,7 @@
     /* Layout */
     --page-max: 1200px;
     --nav-height: 72px;
-    --hero-columns: minmax(0, 1fr); /* Switch to two columns when the India map is added. */
+    --hero-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr); /* Switch to two columns when the India map is added. */
 
     color: var(--text);
     background: var(--page-bg);
@@ -2483,5 +2483,63 @@ svg {
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu {
     animation: none;
+  }
+}
+
+/* CityPulse hero: desktop two-column layout */
+@media (min-width: 761px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(380px, 0.9fr);
+    gap: 40px;
+    align-items: center;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    text-align: left;
+  }
+
+  .hero-description {
+    max-width: 580px;
+    margin: 24px 0 36px;
+  }
+
+  .search-container {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .popular-searches {
+    justify-content: flex-start;
+  }
+
+  .india-map-panel {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+}
+
+/* Keep the stacked layout on mobile */
+@media (max-width: 760px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .hero-content {
+    text-align: center;
+  }
+
+  .hero-description,
+  .search-container {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .popular-searches {
+    justify-content: center;
   }
 }

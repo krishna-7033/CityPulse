@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import GoogleSignIn from "./components/GoogleSignIn";
 import "./App.css";
+import IndiaMap from "./components/IndiaMap";
 
 const popularCities = [
   "Delhi",
@@ -416,6 +417,7 @@ function App() {
   const [authToken, setAuthToken] = useState(
     () => sessionStorage.getItem("citypulse_token") || "",
   );
+  const [topCities, setTopCities] = useState([]);
 
   // Cosmetic only: the search hint cycles through the popular cities.
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
@@ -455,6 +457,22 @@ function App() {
     return () => clearInterval(timer);
   }, [searchFocused, city, selectedStory]);
 
+  const fetchTopCities = async () => {
+    try {
+      const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+      const response = await axios.get(`${baseURL}/api/cities/top`);
+
+      setTopCities(response.data.cities || []);
+    } catch (err) {
+      console.error("Failed to fetch popular cities:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchTopCities();
+  }, []);
+
   const isPremiumMember =
     user?.subscription?.plan === "plus" &&
     user?.subscription?.status === "active" &&
@@ -492,6 +510,7 @@ function App() {
           );
 
       setStories(response.data.videos || []);
+      fetchTopCities();
     } catch (err) {
       console.error(err);
 
@@ -908,18 +927,19 @@ function App() {
                 >
                   <span>Popular:</span>
 
-                  {popularCities.map((popularCity) => (
+                  {topCities.map((item) => (
                     <button
                       type="button"
-                      key={popularCity}
+                      key={item.city}
                       className="city-chip"
-                      onClick={() => handlePopularCity(popularCity)}
+                      onClick={() => handlePopularCity(item.city)}
                     >
-                      {popularCity}
+                      {item.city.charAt(0).toUpperCase() + item.city.slice(1)}
                     </button>
                   ))}
                 </div>
               </div>
+              <IndiaMap cities={topCities} onCitySelect={handlePopularCity} />
             </div>
           </section>
 

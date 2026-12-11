@@ -1,0 +1,222 @@
+
+.india-map-panel {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 22px 18px;
+  background: #fffefa;
+  border: 1px solid #e5e5d9;
+  border-radius: 20px;
+  box-shadow: 0 14px 40px rgba(38, 55, 43, 0.08);
+  text-align: left;
+}
+
+.india-map-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.india-map-eyebrow {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.india-map-heading h2 {
+  margin: 7px 0 5px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 600;
+}
+
+.india-map-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.india-map-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text-soft);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.india-map-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #39845a;
+}
+
+.india-map-visual {
+  position: relative;
+  width: 100%;
+  margin: 12px auto 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(218, 235, 222, 0.55), transparent 65%),
+    linear-gradient(145deg, #f5f8f1, #edf3ed);
+}
+
+.india-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.india-map-country {
+  fill: #dce9dd;
+  stroke: #91ad98;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  outline: none;
+  transition: fill 220ms ease, stroke 220ms ease;
+}
+
+.india-map-marker {
+  cursor: pointer;
+  outline: none;
+}
+
+.india-map-marker-pulse {
+  fill: #b4380c;
+  opacity: 0.17;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: india-marker-pulse 2.2s ease-out infinite;
+}
+
+.india-map-marker-dot {
+  fill: #b4380c;
+  stroke: #fffefa;
+  stroke-width: 2.5;
+  transition: r 180ms ease, fill 180ms ease;
+}
+
+.india-map-marker-label {
+  fill: #252c25;
+  font-size: 12px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: #f5f8f1;
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+
+.india-map-marker-count {
+  fill: #657568;
+  font-size: 9px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #f5f8f1;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.india-map-marker:hover .india-map-marker-dot,
+.india-map-marker:focus .india-map-marker-dot {
+  r: 7;
+  fill: #842b0b;
+}
+.india-map-country:hover {
+  fill: #d2e3d5;
+  stroke: #789b82;
+}
+
+.india-map-marker:focus-visible {
+  outline: none;
+}
+
+.india-map-empty {
+  position: absolute;
+  inset: 35% 10% auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.india-map-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.india-map-footer span:first-child {
+  color: var(--text-soft);
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.india-map-marker.is-active .india-map-marker-dot {
+  r: 8;
+  fill: #842b0b;
+}
+
+.india-map-marker.is-active .india-map-marker-label {
+  fill: #b4380c;
+  font-size: 14px;
+}
+
+.india-map-marker.is-active .india-map-marker-count {
+  fill: #3e5745;
+}
+
+@keyframes india-marker-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.22;
+  }
+  70% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+
+@media (max-width: 760px) {
+  .india-map-panel {
+    max-width: 520px;
+    padding: 20px 16px 15px;
+  }
+
+  .india-map-heading h2 {
+    font-size: 24px;
+  }
+
+  .india-map-footer {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .india-map-marker-pulse {
+    animation: none;
+  }
+}
