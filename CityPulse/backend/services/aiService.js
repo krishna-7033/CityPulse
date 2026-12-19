@@ -109,6 +109,7 @@ const parseJSON = (content) => {
         .trim();
 
     const parsed = JSON.parse(cleaned);
+    
 
     // Normal response: [...]
     if (Array.isArray(parsed)) {

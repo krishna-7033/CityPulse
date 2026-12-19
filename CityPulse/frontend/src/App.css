@@ -2543,3 +2543,243 @@ svg {
     justify-content: center;
   }
 }
+
+/* =========================================================
+   MEMBERSHIP PAGE
+========================================================= */
+
+.membership-page {
+    min-height: calc(100vh - var(--nav-height));
+    padding: 76px 24px 90px;
+}
+
+.membership-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.membership-heading {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.membership-eyebrow {
+    margin-bottom: 16px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.membership-heading h1 {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.membership-heading > p:last-child {
+    max-width: 540px;
+    margin: 18px auto 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.billing-switch {
+    width: fit-content;
+    margin: 34px auto 38px;
+    padding: 5px;
+    display: flex;
+    gap: 4px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+}
+
+.billing-switch button {
+    min-height: 40px;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.billing-switch button.active {
+    background: var(--ink);
+    color: var(--on-ink);
+}
+
+.billing-switch button span {
+    margin-left: 7px;
+    color: #d99a7d;
+    font-size: 11px;
+}
+
+.membership-plans {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.membership-card {
+    position: relative;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.membership-card-plus {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+}
+
+.plan-popular {
+    position: absolute;
+    top: -13px;
+    right: 26px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.plan-label {
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+}
+
+.plan-heading h2 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.plan-heading > p:last-child {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.plan-price {
+    min-height: 76px;
+    margin: 26px 0 18px;
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+}
+
+.plan-price strong {
+    font-family: var(--font-display);
+    font-size: 42px;
+    letter-spacing: -1.5px;
+}
+
+.plan-price span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.plan-button {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.plan-button:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.plan-button-secondary {
+    background: var(--surface-sunken);
+    color: var(--text-soft);
+}
+
+.plan-button-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+}
+
+.plan-divider {
+    height: 1px;
+    margin: 26px 0 22px;
+    background: var(--border);
+}
+
+.plan-includes {
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.plan-features {
+    display: grid;
+    gap: 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-features li {
+    position: relative;
+    padding-left: 25px;
+    color: var(--text-soft);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.plan-features li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.membership-note {
+    max-width: 600px;
+    margin: 30px auto 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .membership-page {
+        padding: 54px 18px 70px;
+    }
+
+    .membership-plans {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .membership-card {
+        padding: 26px 22px;
+    }
+
+    .billing-switch {
+        margin: 28px auto 34px;
+    }
+}

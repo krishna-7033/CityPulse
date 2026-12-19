@@ -2,7 +2,18 @@
 
 CityPulse is a full-stack local-news discovery app. Search an Indian city or location to find recent YouTube news coverage, see related reports grouped into stories, and explore which cities are trending across the app.
 
-> **Project status:** This README describes the features and integrations implemented so far. Subscription fields and summary eligibility exist in the application, but a payment or subscription-management flow is not implemented yet.
+> **Project status:** This README describes the features and integrations implemented so far. The application is functional with a Google-signed-in user flow, news search, story grouping, and AI-generated summaries for Plus users. A simulated monthly/yearly subscription flow is implemented for development; real payment processing and production billing are not yet implemented.
+
+## Current feature highlights
+
+- Search by city or topic through a modern React interface.
+- View grouped news stories with categories, source channels, publication time, and direct YouTube links.
+- Restore a Google user's recent search and profile after reopening the app.
+- See the five most-searched mapped locations on the interactive India map.
+- Activate a simulated monthly or yearly CityPulse Plus subscription.
+- Unlock Ollama-generated AI summaries for active Plus users.
+- Includes a summary-generation path for users whose stored subscription is an active, unexpired Plus plan.
+- Provides a demo membership checkout for monthly (₹99) and yearly (₹799) Plus plans. Successful demo outcomes activate Plus in MongoDB; failed outcomes leave it inactive.
 
 ## What it does
 
@@ -29,7 +40,7 @@ If classification fails, the news search continues with a fallback classificatio
 ## Technology
 
 - **Frontend:** React 19, Vite, Axios, React OAuth, `react-simple-maps`, TopoJSON, and World Atlas geography data.
-- **Backend:** Node.js, Express 5, Axios, Mongoose, MongoDB, Google authentication verification, and JWT.
+- **Backend:** Node.js, Express 5, Axios, Mongoose, MongoDB, Google authentication verification, JWT, and demo subscription/payment routes.
 - **News source:** YouTube Data API v3.
 - **Local AI runtime/model:** Ollama with `llama3.2:latest`.
 
@@ -40,8 +51,8 @@ CityPulse/
 ├── backend/
 │   ├── config/       # MongoDB connection
 │   ├── middleware/   # JWT authentication
-│   ├── models/       # User and city-search schemas
-│   ├── routes/       # Authentication, search, and city APIs
+│   ├── models/       # User, city-search, and payment schemas
+│   ├── routes/       # Authentication, search, city, and demo payment APIs
 │   ├── services/     # YouTube discovery, Ollama AI, and analytics
 │   └── server.js
 └── frontend/
@@ -110,19 +121,23 @@ The frontend also provides `npm run build`, `npm run lint`, and `npm run preview
 
 ## API overview
 
-| Method | Endpoint               | Purpose                                                                                 | Authentication |
-| ------ | ---------------------- | --------------------------------------------------------------------------------------- | -------------- |
-| `GET`  | `/`                    | API health check                                                                        | No             |
-| `GET`  | `/api/news/:city`      | Search news for a city and record the search                                            | No             |
-| `GET`  | `/api/search?q=:topic` | Search and save the user's last topic; may include summaries for an active Plus account | Bearer JWT     |
-| `POST` | `/api/auth/google`     | Verify Google sign-in and issue a JWT                                                   | No             |
-| `GET`  | `/api/auth/me`         | Restore the authenticated user's profile                                                | Bearer JWT     |
-| `GET`  | `/api/cities/top`      | Return the five most-searched cities                                                    | No             |
+| Method | Endpoint                     | Purpose                                                                                 | Authentication |
+| ------ | ---------------------------- | --------------------------------------------------------------------------------------- | -------------- |
+| `GET`  | `/`                          | API health check                                                                        | No             |
+| `GET`  | `/api/news/:city`            | Search news for a city and record the search                                            | No             |
+| `GET`  | `/api/search?q=:topic`       | Search and save the user's last topic; may include summaries for an active Plus account | Bearer JWT     |
+| `POST` | `/api/auth/google`           | Verify Google sign-in and issue a JWT                                                   | No             |
+| `GET`  | `/api/auth/me`               | Restore the authenticated user's profile                                                | Bearer JWT     |
+| `GET`  | `/api/cities/top`            | Return the five most-searched cities                                                    | No             |
+| `POST` | `/api/payments/create-order` | Create a pending demo payment for a monthly or yearly Plus plan                         | Bearer JWT     |
+| `POST` | `/api/payments/complete`     | Complete a demo payment as success or failure and update the user's subscription        | Bearer JWT     |
 
 ## Notes and current limitations
 
 - JWTs are stored in browser `sessionStorage`, so the session lasts only for the current browser session.
 - The India map displays only popular cities with coordinates defined in the frontend; unrecognized locations can still be searched but are not plotted.
-- The Plus summary condition reads subscription fields from the user record. No checkout, billing, or subscription-management endpoint is present yet.
-- Password-related helpers/fields may exist in the user model, but the implemented authentication routes use Google sign-in.
-- Search results depend on YouTube Data API availability and quota. LLM output is model-generated and should be reviewed for accuracy; summaries are instructed not to add unsupported details, but this is not a guarantee of correctness.
+- The Plus summary condition reads subscription fields from the user record.
+- The subscription flow is a demo only: it creates local payment records, supports simulated success/failure outcomes, and does not use a live Razorpay or another payment gateway.
+- Password-related helpers and fields may exist in the user model, but implemented authentication uses Google sign-in.
+- Search results depend on YouTube Data API availability and quota.
+- LLM classification and summaries are generated content and should be reviewed for accuracy.

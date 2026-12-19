@@ -388,6 +388,274 @@ function SiteFooter({ onNavigate }) {
   );
 }
 
+
+function MembershipPage({ isPremiumMember, authToken, onSubscriptionUpdated }) {
+  const [billing, setBilling] = useState("monthly");
+  const [payment, setPayment] = useState(null);
+  const [processing, setProcessing] = useState(false);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+
+  const plusPrice = billing === "monthly" ? "₹99" : "₹799";
+  const billingNote = billing === "monthly" ? "per month" : "per year";
+
+  const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+  const handleCreatePayment = async () => {
+    if (!authToken) {
+      setMessage("Please sign in with Google before subscribing.");
+      setMessageType("error");
+      return;
+    }
+
+    try {
+      setProcessing(true);
+      setMessage("");
+      setPayment(null);
+
+      const response = await axios.post(
+        `${baseURL}/api/payments/create-order`,
+        { plan: billing },
+        {
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+          },
+        },
+      );
+
+      setPayment(response.data.payment);
+    } catch (error) {
+      setMessage(
+        error.response?.data?.message ||
+          "Unable to start demo checkout. Please try again.",
+      );
+      setMessageType("error");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleCompletePayment = async (outcome) => {
+    if (!payment) return;
+
+    try {
+      setProcessing(true);
+      setMessage("");
+
+      const response = await axios.post(
+        `${baseURL}/api/payments/complete`,
+        {
+          transactionId: payment.transactionId,
+          outcome,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+          },
+        },
+      );
+
+      if (outcome === "success") {
+        await onSubscriptionUpdated();
+
+        setMessage("Demo payment successful! Welcome to CityPulse Plus.");
+        setMessageType("success");
+      } else {
+        setMessage("Demo payment failed. No subscription was activated.");
+        setMessageType("error");
+      }
+
+      setPayment(null);
+    } catch (error) {
+      setMessage(
+        error.response?.data?.message || "Unable to complete the demo payment.",
+      );
+      setMessageType("error");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  return (
+    <main id="main">
+      <section className="membership-page">
+        <div className="membership-container">
+          <div className="membership-heading">
+            <p className="membership-eyebrow">CITYPULSE MEMBERSHIP</p>
+            <h1>Stay closer to the stories that matter.</h1>
+            <p>
+              Get more from your city's news with AI-powered summaries and a
+              more personal news experience.
+            </p>
+          </div>
+
+          <div className="billing-switch" aria-label="Billing period">
+            <button
+              type="button"
+              className={billing === "monthly" ? "active" : ""}
+              onClick={() => {
+                setBilling("monthly");
+                setPayment(null);
+                setMessage("");
+              }}
+            >
+              Monthly
+            </button>
+
+            <button
+              type="button"
+              className={billing === "yearly" ? "active" : ""}
+              onClick={() => {
+                setBilling("yearly");
+                setPayment(null);
+                setMessage("");
+              }}
+            >
+              Yearly
+              <span>Save more</span>
+            </button>
+          </div>
+
+          <div className="membership-plans">
+            <article className="membership-card">
+              <div className="plan-heading">
+                <p className="plan-label">FREE</p>
+                <h2>Explore</h2>
+                <p>Everything you need to stay informed.</p>
+              </div>
+
+              <div className="plan-price">
+                <strong>₹0</strong>
+                <span>forever</span>
+              </div>
+
+              <button
+                type="button"
+                className="plan-button plan-button-secondary"
+                disabled
+              >
+                Current free access
+              </button>
+
+              <div className="plan-divider" />
+
+              <p className="plan-includes">What's included</p>
+              <ul className="plan-features">
+                <li>Search news from Indian cities</li>
+                <li>Explore stories grouped from YouTube</li>
+                <li>Access original news sources</li>
+                <li>Discover trending cities</li>
+              </ul>
+            </article>
+
+            <article className="membership-card membership-card-plus">
+              <div className="plan-popular">CITYPULSE PLUS</div>
+
+              <div className="plan-heading">
+                <p className="plan-label">PLUS</p>
+                <h2>Go deeper.</h2>
+                <p>A richer way to follow the news you care about.</p>
+              </div>
+
+              <div className="plan-price">
+                <strong>{plusPrice}</strong>
+                <span>{billingNote}</span>
+              </div>
+
+              <button
+                type="button"
+                className="plan-button plan-button-primary"
+                onClick={handleCreatePayment}
+                disabled={processing}
+              >
+                {processing
+                  ? "Please wait..."
+                  : isPremiumMember
+                    ? "Renew / Extend Plus"
+                    : "Subscribe to Plus"}
+              </button>
+
+              <div className="plan-divider" />
+
+              <p className="plan-includes">Everything in Free, plus</p>
+              <ul className="plan-features">
+                <li>AI-generated story summaries</li>
+                <li>Personalized news recommendations</li>
+                <li>Personalized RSS news feed</li>
+                <li>More ways to follow your interests</li>
+              </ul>
+            </article>
+          </div>
+
+          {message && (
+            <div
+              className={`demo-payment-message ${messageType}`}
+              role="status"
+            >
+              {message}
+            </div>
+          )}
+
+          {payment && (
+            <div className="demo-checkout">
+              <p className="membership-eyebrow">DEMO CHECKOUT</p>
+              <h2>Complete your demo payment</h2>
+
+              <p>
+                Plan: <strong>{payment.plan}</strong>
+              </p>
+
+              <p>
+                Amount: <strong>₹{payment.amount}</strong>
+              </p>
+
+              <p>
+                Transaction ID: <strong>{payment.transactionId}</strong>
+              </p>
+
+              <p className="demo-checkout-note">
+                This is a simulated transaction. No real money will be charged.
+              </p>
+
+              <div className="demo-checkout-actions">
+                <button
+                  type="button"
+                  onClick={() => handleCompletePayment("success")}
+                  disabled={processing}
+                >
+                  Simulate Success
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCompletePayment("failed")}
+                  disabled={processing}
+                >
+                  Simulate Failure
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="demo-cancel-button"
+                onClick={() => setPayment(null)}
+                disabled={processing}
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          <p className="membership-note">
+            Demo mode only. Payments are simulated; no real money is collected.
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+
 const MOBILE_QUERY = "(max-width: 760px)";
 
 function useIsMobile() {
@@ -413,6 +681,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedStory, setSelectedStory] = useState(null);
+  const [showMembership, setShowMembership] = useState(false);
   const [user, setUser] = useState(null);
   const [authToken, setAuthToken] = useState(
     () => sessionStorage.getItem("citypulse_token") || "",
@@ -636,6 +905,7 @@ function App() {
 
   // Leaves the story detail view (if open) and scrolls to a home section.
   const goToSection = (sectionId, focusId) => {
+    setShowMembership(false);
     setSelectedStory(null);
 
     setTimeout(() => {
@@ -656,7 +926,15 @@ function App() {
 
   const goHome = () => {
     setMenuOpen(false);
+    setShowMembership(false);
     setSelectedStory(null);
+    window.scrollTo({ top: 0 });
+  };
+
+  const goToMembership = () => {
+    setMenuOpen(false);
+    setSelectedStory(null);
+    setShowMembership(true);
     window.scrollTo({ top: 0 });
   };
 
@@ -695,6 +973,15 @@ function App() {
               </a>
               <a href="#stories" onClick={navLink("stories")}>
                 Stories
+              </a>
+              <a
+                href="#membership"
+                onClick={(event) => {
+                  event.preventDefault();
+                  goToMembership();
+                }}
+              >
+                Membership
               </a>
             </nav>
           )}
@@ -739,6 +1026,15 @@ function App() {
               </a>
               <a href="#stories" onClick={navLink("stories")}>
                 Stories
+              </a>
+              <a
+                href="#membership"
+                onClick={(event) => {
+                  event.preventDefault();
+                  goToMembership();
+                }}
+              >
+                Membership
               </a>
             </nav>
 
@@ -818,6 +1114,13 @@ function App() {
                       CityPulse membership.
                     </p>
                     <p>Members only</p>
+                    <button
+                      type="button"
+                      className="premium-upgrade-button"
+                      onClick={goToMembership}
+                    >
+                      Explore CityPulse Plus →
+                    </button>
                   </div>
                 )}
 
@@ -860,6 +1163,23 @@ function App() {
             </div>
           </section>
         </main>
+      ) : showMembership ? (
+        <MembershipPage
+          isPremiumMember={isPremiumMember}
+          authToken={authToken}
+          onSubscriptionUpdated={async () => {
+            const response = await axios.get(
+              `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/me`,
+              {
+                headers: {
+                  Authorization: `Bearer ${authToken}`,
+                },
+              },
+            );
+
+            setUser(response.data.user);
+          }}
+        />
       ) : (
         <main id="main">
           <section className="hero" id="search">
