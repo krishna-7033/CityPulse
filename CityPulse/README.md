@@ -1,5 +1,8 @@
 # CityPulse
 
+### Homepage
+![CityPulse Homepage](./Screenshots/home.png)
+
 CityPulse is a full-stack local-news discovery app. Search an Indian city or location to find recent YouTube news coverage, see related reports grouped into stories, and explore which cities are trending across the app.
 
 > **Project status:** This README describes the features and integrations implemented so far. The application is functional with a Google-signed-in user flow, news search, story grouping, and AI-generated summaries for Plus users. A simulated monthly/yearly subscription flow is implemented for development; real payment processing and production billing are not yet implemented.
