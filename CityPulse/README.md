@@ -1,7 +1,7 @@
 # CityPulse
 
 ### Homepage
-![CityPulse Homepage](./Screenshots/Screenshot 2026-12-20 at 12.03.46 AM.png)
+![CityPulse Homepage](./Screenshots/homepage.png)
 
 CityPulse is a full-stack local-news discovery app. Search an Indian city or location to find recent YouTube news coverage, see related reports grouped into stories, and explore which cities are trending across the app.
 
