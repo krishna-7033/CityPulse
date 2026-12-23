@@ -389,12 +389,29 @@ function SiteFooter({ onNavigate }) {
 }
 
 
-function MembershipPage({ isPremiumMember, authToken, onSubscriptionUpdated }) {
+function MembershipPage({
+  isPremiumMember,
+  authToken,
+  onLogin,
+  onSubscriptionUpdated,
+}) {
   const [billing, setBilling] = useState("monthly");
   const [payment, setPayment] = useState(null);
   const [processing, setProcessing] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
+  const [showSignInPopup, setShowSignInPopup] = useState(false);
+
+  useEffect(() => {
+    if (!showSignInPopup) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setShowSignInPopup(false);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [showSignInPopup]);
 
   const plusPrice = billing === "monthly" ? "₹99" : "₹799";
   const billingNote = billing === "monthly" ? "per month" : "per year";
@@ -403,8 +420,7 @@ function MembershipPage({ isPremiumMember, authToken, onSubscriptionUpdated }) {
 
   const handleCreatePayment = async () => {
     if (!authToken) {
-      setMessage("Please sign in with Google before subscribing.");
-      setMessageType("error");
+      setShowSignInPopup(true);
       return;
     }
 
@@ -643,6 +659,61 @@ function MembershipPage({ isPremiumMember, authToken, onSubscriptionUpdated }) {
               >
                 Cancel
               </button>
+            </div>
+          )}
+
+          {showSignInPopup && (
+            <div
+              className="signin-modal-backdrop"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                  setShowSignInPopup(false);
+                }
+              }}
+            >
+              <section
+                className="signin-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="signin-modal-title"
+                aria-describedby="signin-modal-description"
+              >
+                <button
+                  type="button"
+                  className="signin-modal-close"
+                  onClick={() => setShowSignInPopup(false)}
+                  aria-label="Close sign-in dialog"
+                  autoFocus
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+
+                <div className="signin-modal-mark" aria-hidden="true">
+                  <span>✦</span>
+                </div>
+                <p className="membership-eyebrow">CITYPULSE PLUS</p>
+                <h2 id="signin-modal-title">Your next chapter starts here.</h2>
+                <p
+                  className="signin-modal-description"
+                  id="signin-modal-description"
+                >
+                  Please sign in with Google before subscribing. Then unlock a
+                  more personal way to follow the stories that matter.
+                </p>
+
+                <div className="signin-modal-google">
+                  <GoogleSignIn
+                    onLogin={(credentials) => {
+                      onLogin(credentials);
+                      setShowSignInPopup(false);
+                    }}
+                  />
+                </div>
+
+                <p className="signin-modal-footnote">
+                  Quick, secure sign-in. Your news stays yours.
+                </p>
+              </section>
             </div>
           )}
 
@@ -1167,6 +1238,7 @@ function App() {
         <MembershipPage
           isPremiumMember={isPremiumMember}
           authToken={authToken}
+          onLogin={handleLogin}
           onSubscriptionUpdated={async () => {
             const response = await axios.get(
               `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/me`,

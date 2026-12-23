@@ -61,7 +61,7 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        const PORT = process.env.PORT || 5000;
+        const PORT = process.env.PORT || 5001;
 
         app.listen(PORT, () => {
             console.log(`CityPulse backend running on http://localhost:${PORT}`);
